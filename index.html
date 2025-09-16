@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator BMI</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-card {
+      max-width: 500px;
+      width: 100%;
+      margin: 30px auto;
+      padding: 25px;
+      border: 2px solid #e0e0e0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%);
+      box-shadow: 0 12px 32px rgba(250, 160, 133, 0.18), 0 2px 8px rgba(52,152,219,0.08);
+    }
+    }
+    
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #34495e;
+      font-size: 0.95rem;
+    }
+    
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #bdc3c7;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+      transform: translateY(-1px);
+    }
+    
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    #result {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      text-align: center;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.5s cubic-bezier(.4,2,.3,1);
+    }
+    
+    .result-success {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      border: 2px solid #2ecc71;
+      color: #27ae60;
+      font-weight: bold;
+    }
+    
+    .result-error {
+      background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+      border: 2px solid #e74c3c;
+      color: #c0392b;
+      font-weight: bold;
+    }
+    
+    .bmi-info {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    
+    .category-kurus { color: #3498db; }
+    .category-normal { color: #27ae60; }
+    .category-berlebih { color: #f39c12; }
+    .category-obesitas1 { color: #e67e22; }
+    .category-obesitas2 { color: #e74c3c; }
+    .category-obesitas3 { color: #8e44ad; }
+    
+    .personal-info {
+      background: rgba(255,255,255,0.5);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid #3498db;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-card">
+    <h2>🏥 Kalkulator BMI</h2>
+
+    <div class="form-group">
+      <label for="name">👤 nama lengkap:</label>
+      <input type="text" id="name" placeholder="tri angga" />
+    </div>
+
+    <div class="form-group">
+      <label for="nirm">🆔 NIRM(nomor induk mahasiswa):</label>
+      <input type="text" id="nirm" placeholder="2024030055" />
+    </div>
+
+    <div class="form-group">
+      <label for="weight">⚖️ Berat Badan (kg):</label>
+      <input type="number" id="weight" placeholder="Masukkan berat badan" min="1" step="0.1" />
+    </div>
+
+    <div class="form-group">
+      <label for="height">📏 Tinggi Badan (cm):</label>
+      <input type="number" id="height" placeholder="Masukkan tinggi badan" min="1" step="0.1" />
+    </div>
+
+    <button id="calculateBtn">🧮 Hitung BMI</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    class BMI {
+      constructor(name, nirm, weightKg, heightCm) {
+        this.name = name;
+        this.nirm = nirm;
+        this.weight = weightKg;
+        this.height = heightCm / 100; // convert cm to meters
+      }
+
+      calculate() {
+        if (this.height <= 0) {
+          throw new Error("Tinggi harus lebih dari 0");
+        }
+        const bmiValue = this.weight / (this.height * this.height);
+        return +bmiValue.toFixed(1);
+      }
+
+      getCategory() {
+        const bmi = this.calculate();
+        
+        // Standar BMI WHO (World Health Organization)
+        if (bmi < 16.0) return { category: "Kurus Tingkat Berat", class: "category-kurus", range: "< 16.0" };
+        if (bmi < 17.0) return { category: "Kurus Tingkat Sedang", class: "category-kurus", range: "16.0 - 16.9" };
+        if (bmi < 18.5) return { category: "Kurus Tingkat Ringan", class: "category-kurus", range: "17.0 - 18.4" };
+        if (bmi < 25.0) return { category: "Normal", class: "category-normal", range: "18.5 - 24.9" };
+        if (bmi < 30.0) return { category: "Kelebihan Berat Badan", class: "category-berlebih", range: "25.0 - 29.9" };
+        if (bmi < 35.0) return { category: "Obesitas Tingkat I", class: "category-obesitas1", range: "30.0 - 34.9" };
+        if (bmi < 40.0) return { category: "Obesitas Tingkat II", class: "category-obesitas2", range: "35.0 - 39.9" };
+        return { category: "Obesitas Tingkat III", class: "category-obesitas3", range: "≥ 40.0" };
+      }
+
+      getRecommendation() {
+        const bmi = this.calculate();
+        
+        if (bmi < 18.5) {
+          return "💡 Saran: Konsultasikan dengan dokter atau ahli gizi untuk program penambahan berat badan yang sehat.";
+        } else if (bmi < 25.0) {
+          return "✅ Saran: Pertahankan pola makan sehat dan olahraga teratur untuk menjaga berat badan ideal.";
+        } else if (bmi < 30.0) {
+          return "⚠️ Saran: Kurangi asupan kalori dan tingkatkan aktivitas fisik. Konsultasi dengan ahli gizi direkomendasikan.";
+        } else {
+          return "🚨 Saran: Segera konsultasikan dengan dokter untuk program penurunan berat badan yang aman dan efektif.";
+        }
+      }
+    }
+
+    // DOM Elements
+    const nameInput = document.getElementById('name');
+    const nirmInput = document.getElementById('nirm');
+    const weightInput = document.getElementById('weight');
+    const heightInput = document.getElementById('height');
+    const resultDiv = document.getElementById('result');
+    const calculateBtn = document.getElementById('calculateBtn');
+
+    calculateBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const nirm = nirmInput.value.trim();
+      const weight = parseFloat(weightInput.value);
+      const height = parseFloat(heightInput.value);
+
+      // Validasi input
+      if (!name) {
+        showError("Masukkan nama lengkap!");
+        return;
+      }
+      
+      if (!nirm) {
+        showError("Masukkan NIRM!");
+        return;
+      }
+      
+      if (isNaN(weight) || weight <= 0 || weight > 500) {
+        showError("Masukkan berat badan yang valid (1-500 kg)!");
+        return;
+      }
+      
+      if (isNaN(height) || height <= 0 || height > 300) {
+        showError("Masukkan tinggi badan yang valid (1-300 cm)!");
+        return;
+      }
+
+      try {
+        const bmi = new BMI(name, nirm, weight, height);
+        const bmiValue = bmi.calculate();
+        const categoryInfo = bmi.getCategory();
+        const recommendation = bmi.getRecommendation();
+        
+        showSuccess(name, nirm, bmiValue, categoryInfo, recommendation);
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+
+    function showError(message) {
+      resultDiv.className = 'result-error';
+      resultDiv.style.opacity = 0;
+      resultDiv.innerHTML = `❌ ${message}`;
+      setTimeout(() => { resultDiv.style.opacity = 1; }, 10);
+    }
+
+    function showSuccess(name, nirm, bmiValue, categoryInfo, recommendation) {
+      resultDiv.className = 'result-success';
+      // Ikon kategori BMI
+      let icon = '';
+      switch(categoryInfo.category) {
+        case 'Kurus Tingkat Berat': icon = '🦴'; break;
+        case 'Kurus Tingkat Sedang': icon = '🥄'; break;
+        case 'Kurus Tingkat Ringan': icon = '🍃'; break;
+        case 'Normal': icon = '💪'; break;
+        case 'Kelebihan Berat Badan': icon = '🍔'; break;
+        case 'Obesitas Tingkat I': icon = '⚠️'; break;
+        case 'Obesitas Tingkat II': icon = '🚨'; break;
+        case 'Obesitas Tingkat III': icon = '🛑'; break;
+        default: icon = '❓';
+      }
+      resultDiv.style.opacity = 0;
+      resultDiv.innerHTML = `
+        <div class="personal-info">
+          <strong>📋 Data Personal:</strong><br>
+          <strong>Nama:</strong> ${name}<br>
+          <strong>NIRM:</strong> ${nirm}
+        </div>
+        <div class="bmi-info">
+          <span class="category-icon">${icon}</span>
+          <div style="font-size: 1.3em; margin-bottom: 10px;">
+            <strong>📊 BMI Anda: ${bmiValue}</strong>
+          </div>
+          <div class="${categoryInfo.class}" style="font-size: 1.2em; margin-bottom: 10px;">
+            <strong>Kategori: ${categoryInfo.category}</strong>
+          </div>
+          <div style="font-size: 0.9em; color: #7f8c8d; margin-bottom: 15px;">
+            Range BMI: ${categoryInfo.range}
+          </div>
+          <div style="text-align: left; font-size: 0.95em;">
+            ${recommendation}
+          </div>
+        </div>
+      `;
+      setTimeout(() => { resultDiv.style.opacity = 1; }, 10);
+    }
+
+    // Enter key support
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        calculateBtn.click();
+      }
+    });
+  </script>
+
+</body>
+</html>
